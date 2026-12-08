@@ -21,7 +21,7 @@
 		"semrush": "tsx --env-file-if-exists=.env.local scripts/semrush.ts"
 	},
 	"dependencies": {
-		"@agility/app-sdk": "^2.5.0",
+		"@agility/app-sdk": "2.6.0",
 		"@upstash/redis": "^1.38.4",
 		"classnames": "^2.5.1",
 		"linkedom": "^0.18.5",

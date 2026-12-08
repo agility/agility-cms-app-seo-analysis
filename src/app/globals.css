@@ -62,8 +62,99 @@ html,
 body {
 	margin: 0;
 	padding: 0;
-	background: #ffffff;
+	background: rgb(var(--seo-surface));
 	-webkit-font-smoothing: antialiased;
+}
+
+/* Inputs take the page's surface, not the browser's own field colour (which goes grey in dark mode). */
+input,
+textarea,
+select {
+	background-color: rgb(var(--seo-surface));
+}
+
+/*
+ * Colours (RGB triples, read by tailwind.config.js). App SDK 2.6 puts the Manager App's look on <html>:
+ * data-mode (light | dark), data-primary (purple | blue) and data-theme (classic | 2026). With no theme
+ * (an older Manager App, or outside Agility) none is set and the app keeps its classic light colours.
+ * Dark mode uses Plenum 2.8's dark greys and surface, so the app matches the panel around it.
+ */
+:root {
+	--seo-surface: 255 255 255;
+	--seo-gray-50: 249 250 251;
+	--seo-gray-100: 243 244 246;
+	--seo-gray-200: 229 231 235;
+	--seo-gray-300: 209 213 219;
+	--seo-gray-400: 156 163 175;
+	--seo-gray-500: 107 114 128;
+	--seo-gray-600: 75 85 99;
+	--seo-gray-700: 55 65 81;
+	--seo-gray-900: 17 24 39;
+	--seo-accent: 91 33 182;
+	--seo-accent-hover: 109 40 217;
+	--seo-accent-disabled: 167 139 250;
+	--seo-accent-text: 91 33 182;
+	--seo-accent-focus: 109 40 217;
+	--seo-accent-link: 88 0 212;
+	--seo-snippet-site: 32 33 36;
+	--seo-snippet-url: 95 99 104;
+	--seo-snippet-title: 26 13 171;
+	--seo-snippet-text: 77 81 86;
+	--seo-red-50: 254 242 242;
+	--seo-red-700: 185 28 28;
+	--seo-red-800: 153 27 27;
+	--seo-orange-700: 194 65 12;
+	--seo-green-600: 5 150 105;
+}
+
+/* The 2026 look's blue primary (Plenum 2.8's primary-300 to -700). */
+[data-primary="blue"] {
+	--seo-accent: 26 86 219;
+	--seo-accent-hover: 21 68 174;
+	--seo-accent-disabled: 143 178 251;
+	--seo-accent-text: 26 86 219;
+	--seo-accent-focus: 26 86 219;
+	--seo-accent-link: 26 86 219;
+}
+
+[data-mode="dark"] {
+	--seo-surface: 24 25 28;
+	--seo-gray-50: 31 32 35;
+	--seo-gray-100: 38 39 43;
+	--seo-gray-200: 48 50 55;
+	--seo-gray-300: 112 116 124;
+	--seo-gray-400: 139 144 153;
+	--seo-gray-500: 163 168 177;
+	--seo-gray-600: 185 189 197;
+	--seo-gray-700: 205 208 214;
+	--seo-gray-900: 238 240 242;
+	/* Fills stay saturated under white text; text and borders go light to read on the dark surface. */
+	--seo-accent: 109 40 217;
+	--seo-accent-hover: 124 58 237;
+	--seo-accent-disabled: 76 29 149;
+	--seo-accent-text: 167 139 250;
+	--seo-accent-focus: 167 139 250;
+	--seo-accent-link: 167 139 250;
+	/* Google's own dark results page. */
+	--seo-snippet-site: 218 220 224;
+	--seo-snippet-url: 189 193 198;
+	--seo-snippet-title: 153 195 255;
+	--seo-snippet-text: 189 193 198;
+	/* Status text as Plenum 2.8 draws it in dark mode. */
+	--seo-red-50: 50 30 33;
+	--seo-red-700: 252 165 165;
+	--seo-red-800: 254 202 202;
+	--seo-orange-700: 253 186 116;
+	--seo-green-600: 110 231 183;
+}
+
+[data-mode="dark"][data-primary="blue"] {
+	--seo-accent: 26 86 219;
+	--seo-accent-hover: 44 106 242;
+	--seo-accent-disabled: 21 58 139;
+	--seo-accent-text: 143 178 251;
+	--seo-accent-focus: 92 141 248;
+	--seo-accent-link: 143 178 251;
 }
 
 /* The panel scrolls; a horizontal scrollbar in here is always a layout bug. */

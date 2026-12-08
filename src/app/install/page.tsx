@@ -84,7 +84,7 @@ export default function InstallScreen() {
 					type="button"
 					onClick={finish}
 					disabled={isFinishing}
-					className="shrink-0 rounded bg-violet-800 px-[17px] py-[9px] text-sm text-white transition-colors hover:bg-violet-700 disabled:bg-violet-400"
+					className="shrink-0 rounded bg-accent px-[17px] py-[9px] text-sm text-white transition-colors hover:bg-accent-hover disabled:bg-accent-disabled"
 				>
 					{isFinishing ? "Installing…" : "Finish setup"}
 				</button>

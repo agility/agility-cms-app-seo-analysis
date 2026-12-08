@@ -20,20 +20,20 @@ export function SnippetPreview({ title, description, url, siteName }: SnippetPre
 			<div className="flex items-center gap-1.5">
 				<div className="h-4 w-4 shrink-0 rounded-full bg-gray-100" />
 				<div className="flex min-w-0 flex-col">
-					<span className="truncate text-[11px] leading-[14px] text-[#202124]">
+					<span className="truncate text-[11px] leading-[14px] text-snippet-site">
 						{siteName || host || "Your site"}
 					</span>
-					<span className="truncate text-2xs leading-[13px] text-[#5F6368]">
+					<span className="truncate text-2xs leading-[13px] text-snippet-url">
 						{host}
 						{crumbs}
 					</span>
 				</div>
 			</div>
 
-			<p className="pt-[3px] text-[15px] leading-5 text-[#1a0dab] line-clamp-2">
+			<p className="pt-[3px] text-[15px] leading-5 text-snippet-title line-clamp-2">
 				{title || "Untitled page"}
 			</p>
-			<p className="text-[11px] leading-4 text-[#4d5156] line-clamp-2">
+			<p className="text-[11px] leading-4 text-snippet-text line-clamp-2">
 				{description || "No meta description set. Search engines will use copy from the page."}
 			</p>
 		</div>

@@ -74,7 +74,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
 				<button
 					type="button"
 					onClick={onRetry}
-					className="text-[11px] leading-[14px] text-purple-700 hover:underline"
+					className="text-[11px] leading-[14px] text-accent-link hover:underline"
 				>
 					Try again
 				</button>
