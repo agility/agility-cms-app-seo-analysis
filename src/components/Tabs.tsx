@@ -29,7 +29,7 @@ export function Tabs({ active, onChange, withHealth }: TabsProps) {
 					className={cn(
 						"-mb-px px-2.5 py-1.5 text-xs leading-4 tracking-body transition-colors",
 						active === tab.key
-							? "border-b-2 border-violet-800 font-semibold text-gray-900"
+							? "border-b-2 border-accent-text font-semibold text-gray-900"
 							: "text-gray-500 hover:text-gray-700"
 					)}
 				>

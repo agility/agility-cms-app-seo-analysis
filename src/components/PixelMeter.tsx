@@ -25,7 +25,7 @@ const VERDICT_LABEL: Record<LengthVerdict, string> = {
 	empty: "text-gray-400",
 	short: "text-orange-700",
 	good: "text-green-600",
-	long: "text-red-600"
+	long: "text-red-600 dark:text-red-300"
 }
 
 /**

@@ -11,7 +11,7 @@ interface KeyphraseInputProps {
 
 /**
  * Styled to match @agility/plenum-ui's TextInput exactly - rounded, border
- * gray-300, py-2 px-3, text-sm, focus to violet-700 - so it does not read as a
+ * gray-300, py-2 px-3, text-sm, focus to the accent - so it does not read as a
  * foreign control inside the CMS panel.
  */
 export function KeyphraseInput({
@@ -40,7 +40,7 @@ export function KeyphraseInput({
 				onKeyDown={(event) => {
 					if (event.key === "Enter") onCommit?.(event.currentTarget.value)
 				}}
-				className="w-full rounded border border-gray-300 px-3 py-2 text-sm font-normal leading-5 text-gray-900 outline-none transition-colors placeholder:text-gray-500 hover:border-gray-500 focus:border-violet-700 disabled:bg-gray-50 disabled:text-gray-500"
+				className="w-full rounded border border-gray-300 px-3 py-2 text-sm font-normal leading-5 text-gray-900 outline-none transition-colors placeholder:text-gray-500 hover:border-gray-500 focus:border-accent-focus disabled:bg-gray-50 disabled:text-gray-500"
 			/>
 			{hint ? <p className="text-[11px] leading-[15px] tracking-tiny text-gray-500">{hint}</p> : null}
 		</div>

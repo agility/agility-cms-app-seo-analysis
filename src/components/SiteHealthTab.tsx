@@ -82,7 +82,7 @@ export function SiteHealthTab({ guid, contentID, pageID, pageUrl, siteUrl }: Sit
 							: "No site scan yet. Run one from the Site Health section."}
 				</span>
 				{pageUrl && siteUrl ? (
-					<button type="button" onClick={() => void checkNow()} disabled={busy} className="font-semibold text-violet-800 hover:underline disabled:opacity-50">
+					<button type="button" onClick={() => void checkNow()} disabled={busy} className="font-semibold text-accent-text hover:underline disabled:opacity-50">
 						{busy ? "Checking…" : "Check now"}
 					</button>
 				) : null}
@@ -129,7 +129,7 @@ function IssueRow({ group, currentContentID }: { group: Group; currentContentID?
 						{otherItem ? (
 							<>
 								{" "}of{" "}
-								<button type="button" className="text-violet-800 hover:underline" onClick={() => void navigate({ target: { type: "contentItem", contentID: otherItem } })}>
+								<button type="button" className="text-accent-text hover:underline" onClick={() => void navigate({ target: { type: "contentItem", contentID: otherItem } })}>
 									item {otherItem}
 								</button>
 							</>

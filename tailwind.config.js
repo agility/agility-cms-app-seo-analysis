@@ -1,6 +1,11 @@
+/** A colour from a `--seo-*` CSS variable (an RGB triple), so Tailwind's opacity modifiers still work. */
+const v = (name) => `rgb(var(--seo-${name}) / <alpha-value>)`
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
 	content: ["./src/**/*.{js,ts,jsx,tsx}"],
+	// `dark:` follows the Manager App's mode, which App SDK 2.6 sets as data-mode on <html>.
+	darkMode: ["selector", '[data-mode="dark"]'],
 	theme: {
 		extend: {
 			fontFamily: {
@@ -28,33 +33,25 @@ module.exports = {
 				sm: ["0.875rem", "1.25rem"]
 			},
 			colors: {
-				// Lifted from agility-cms-manager-app-react/tailwind.config.cjs so the
-				// app is the same color as the panel it renders inside.
-				gray: {
-					50: "#F9FAFB",
-					100: "#F3F4F6",
-					200: "#E5E7EB",
-					300: "#D1D5DB",
-					400: "#9CA3AF",
-					500: "#6B7280",
-					600: "#4B5563",
-					700: "#374151",
-					900: "#111827"
+				// Every colour reads a CSS variable set in globals.css, so the app follows the Manager App's look
+				// (classic purple, 2026 blue, light or dark) from the attributes App SDK 2.6 puts on <html>.
+				// The light values are the Manager App's own (agility-cms-manager-app-react/tailwind.config.cjs).
+				surface: v("surface"),
+				gray: Object.fromEntries([50, 100, 200, 300, 400, 500, 600, 700, 900].map((n) => [n, v(`gray-${n}`)])),
+				// The accent, by role: one shade can't be both a dark-mode button fill and a dark-mode link.
+				accent: {
+					DEFAULT: v("accent"), // button fill (white text on it)
+					hover: v("accent-hover"),
+					disabled: v("accent-disabled"),
+					text: v("accent-text"), // links and the active tab's underline
+					focus: v("accent-focus"), // the focused input's border
+					link: v("accent-link") // the smaller "Learn more" links
 				},
-				violet: {
-					400: "#A78BFA",
-					700: "#6D28D9",
-					800: "#5B21B6"
-				},
-				purple: {
-					50: "#EEE6FB",
-					100: "#DECCF6",
-					400: "#9B66E5",
-					700: "#5800D4"
-				},
-				red: { 50: "#FEF2F2", 500: "#EF4444", 600: "#DC2626", 700: "#B91C1C" },
-				orange: { 50: "#FFF7ED", 500: "#F97316", 600: "#EA580C", 700: "#C2410C" },
-				green: { 50: "#ECFDF5", 500: "#10B981", 600: "#059669", 700: "#047857" }
+				// The Google result preview uses Google's own colours, light or dark.
+				snippet: { site: v("snippet-site"), url: v("snippet-url"), title: v("snippet-title"), text: v("snippet-text") },
+				red: { 50: v("red-50"), 500: "#EF4444", 600: "#DC2626", 700: v("red-700"), 800: v("red-800") },
+				orange: { 50: "#FFF7ED", 500: "#F97316", 600: "#EA580C", 700: v("orange-700") },
+				green: { 50: "#ECFDF5", 500: "#10B981", 600: v("green-600"), 700: "#047857" }
 			},
 			letterSpacing: {
 				label: "-0.28px",

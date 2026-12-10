@@ -115,7 +115,7 @@ export default function SiteHealthSection() {
 						type="button"
 						onClick={() => void scan()}
 						disabled={scanning || !siteUrl}
-						className="rounded bg-violet-800 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50"
+						className="rounded bg-accent px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50"
 					>
 						{scanning ? "Scanning… (up to 5 minutes)" : "Scan site"}
 					</button>
@@ -198,12 +198,12 @@ function GroupRow({ group }: { group: IssueGroup }) {
 								{i.url}
 							</a>
 							{i.origin?.contentID ? (
-								<button type="button" className="text-violet-800 hover:underline" onClick={() => void navigate({ target: { type: "contentItem", contentID: i.origin!.contentID! } })}>
+								<button type="button" className="text-accent-text hover:underline" onClick={() => void navigate({ target: { type: "contentItem", contentID: i.origin!.contentID! } })}>
 									Open item {i.origin.contentID}
 								</button>
 							) : null}
 							{i.origin?.pageID ? (
-								<button type="button" className="text-violet-800 hover:underline" onClick={() => void navigate({ target: { type: "page", pageID: i.origin!.pageID! } })}>
+								<button type="button" className="text-accent-text hover:underline" onClick={() => void navigate({ target: { type: "page", pageID: i.origin!.pageID! } })}>
 									Open page
 								</button>
 							) : null}
@@ -294,7 +294,7 @@ function SemrushPanel({ guid, canManage, userName }: { guid: string; canManage: 
 						API key
 						<input type="password" autoComplete="off" className="mt-1 w-72 rounded border border-gray-300 px-2 py-1" value={apiKey} onChange={(e) => setApiKey(e.target.value)} />
 					</label>
-					<button type="button" disabled={busy || !apiKey || !projectID} onClick={() => void act("connect")} className="rounded bg-violet-800 px-3 py-1 font-semibold text-white disabled:opacity-50">
+					<button type="button" disabled={busy || !apiKey || !projectID} onClick={() => void act("connect")} className="rounded bg-accent px-3 py-1 font-semibold text-white disabled:opacity-50">
 						Connect
 					</button>
 					<p className="w-full text-xs text-gray-500">

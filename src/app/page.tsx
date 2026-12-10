@@ -13,7 +13,7 @@ export default function HomePage() {
 			</p>
 			<p className="text-sm leading-6 text-gray-600">
 				The analysis uses the open-source{" "}
-				<a href="https://github.com/Yoast/wordpress-seo" className="text-purple-700 underline">
+				<a href="https://github.com/Yoast/wordpress-seo" className="text-accent-link underline">
 					YoastSEO.js
 				</a>{" "}
 				library (GPL-3.0). This app is not affiliated with or endorsed by Yoast BV.

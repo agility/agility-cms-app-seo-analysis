@@ -112,7 +112,7 @@ function ResultRow({ result, onFix }: { result: AnalysisResult; onFix?: (field: 
 						<button
 							type="button"
 							onClick={() => onFix?.(result.editFieldName)}
-							className="text-[11px] leading-[14px] text-purple-700 hover:underline"
+							className="text-[11px] leading-[14px] text-accent-link hover:underline"
 						>
 							{FIX_LABEL[result.editFieldName as Exclude<EditFieldName, "">]}
 						</button>

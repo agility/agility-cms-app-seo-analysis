@@ -79,7 +79,7 @@ export function SnippetEditor({
 					rows={3}
 					onChange={(event) => onDescriptionChange(event.target.value)}
 					onBlur={(event) => onDescriptionCommit?.(event.target.value)}
-					className="w-full resize-y rounded border border-gray-300 px-3 py-2 text-sm font-normal leading-5 text-gray-900 outline-none transition-colors placeholder:text-gray-500 hover:border-gray-500 focus:border-violet-700 disabled:bg-gray-50 disabled:text-gray-500"
+					className="w-full resize-y rounded border border-gray-300 px-3 py-2 text-sm font-normal leading-5 text-gray-900 outline-none transition-colors placeholder:text-gray-500 hover:border-gray-500 focus:border-accent-focus disabled:bg-gray-50 disabled:text-gray-500"
 					placeholder="Summarize the page in about 155 characters."
 				/>
 				<PixelMeter width={descriptionWidth} limit={DESCRIPTION_PIXEL_LIMIT} />
