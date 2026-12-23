@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 
 import { getPage, savePageMetaDescription } from "@/agility/managementApi"
+import { withInstance } from "@/sitehealth/server/routes"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -31,36 +32,31 @@ const MAX_META_DESCRIPTION_LENGTH = 1000
  * base for it.
  */
 export async function PUT(request: Request) {
-	let body: SavePageSeoRequest
+	return withInstance<SavePageSeoRequest>(request, async (body, auth) => {
+		const { mgmtApiUrl, token, guid } = auth
+		const { locale, pageID } = body
 
-	try {
-		body = await request.json()
-	} catch {
-		return NextResponse.json({ error: "Request body must be JSON." }, { status: 400 })
-	}
-
-	const { mgmtApiUrl, token, guid, locale, pageID } = body
-
-	if (!mgmtApiUrl || !token || !guid || !locale || !pageID || typeof body.metaDescription !== "string") {
-		return NextResponse.json({ error: "Missing required context." }, { status: 400 })
-	}
-
-	const metaDescription = body.metaDescription.trim().slice(0, MAX_META_DESCRIPTION_LENGTH)
-
-	try {
-		const page = await getPage(mgmtApiUrl, token, guid, locale, pageID)
-
-		if (!page) {
-			return NextResponse.json({ error: "page-not-found" }, { status: 404 })
+		if (!locale || !pageID || typeof body.metaDescription !== "string") {
+			return NextResponse.json({ error: "Missing required context." }, { status: 400 })
 		}
 
-		if (page.metaDescription !== metaDescription) {
-			await savePageMetaDescription(mgmtApiUrl, token, guid, locale, page, metaDescription)
-		}
+		const metaDescription = body.metaDescription.trim().slice(0, MAX_META_DESCRIPTION_LENGTH)
 
-		return NextResponse.json({ metaDescription })
-	} catch (error) {
-		console.error("[seo-analysis] page SEO save failed", error)
-		return NextResponse.json({ error: "page-seo-save-failed" }, { status: 500 })
-	}
+		try {
+			const page = await getPage(mgmtApiUrl, token, guid, locale, pageID)
+
+			if (!page) {
+				return NextResponse.json({ error: "page-not-found" }, { status: 404 })
+			}
+
+			if (page.metaDescription !== metaDescription) {
+				await savePageMetaDescription(mgmtApiUrl, token, guid, locale, page, metaDescription)
+			}
+
+			return NextResponse.json({ metaDescription })
+		} catch (error) {
+			console.error("[seo-analysis] page SEO save failed", error)
+			return NextResponse.json({ error: "page-seo-save-failed" }, { status: 500 })
+		}
+	})
 }

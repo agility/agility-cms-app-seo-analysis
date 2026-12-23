@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 
+import { safeFetch } from "@/server/safeFetch"
 import { runChecks } from "@/sitehealth/checks"
 import { groupIssues } from "@/sitehealth/group"
 import { publicSiteUrl, withInstance } from "@/sitehealth/server/routes"
@@ -21,7 +22,7 @@ export async function POST(request: Request) {
 			return NextResponse.json({ error: "The page must be on the site's own host." }, { status: 400 })
 		}
 
-		const res = await fetch(target, { redirect: "follow", cache: "no-store", headers: { "User-Agent": "AgilitySiteHealth/0.1" } })
+		const res = await safeFetch(target, { headers: { "User-Agent": "AgilitySiteHealth/0.1" } })
 		if (!res.ok) return NextResponse.json({ error: `The page answered ${res.status}.` }, { status: 502 })
 
 		const groups = groupIssues(runChecks(target.toString(), await res.text()))

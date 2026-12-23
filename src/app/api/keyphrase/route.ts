@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 
 import { getItemDetails, getPage } from "@/agility/managementApi"
+import { withInstance } from "@/sitehealth/server/routes"
 import {
 	KeyphraseStoreNotConfiguredError,
 	getKeyphraseStore,
@@ -32,54 +33,50 @@ const MAX_KEYPHRASE_LENGTH = 200
  * return the stored keyphrase alongside the rendered page for free. Only writes
  * come here.
  *
- * The caller's Management API token is the authorization: the write is allowed
- * only if that token can read the item or page it names. Without this, anyone
+ * The caller's Management API token is the authorization: withInstance checks,
+ * against Agility's own hosts, that it opens the instance, and the write is
+ * allowed only if it can read the item or page it names. Without both, anyone
  * who knew an instance guid could overwrite its editors' keyphrases.
  */
 export async function PUT(request: Request) {
-	let body: SaveKeyphraseRequest
+	return withInstance<SaveKeyphraseRequest>(request, async (body, auth) => {
+		const { mgmtApiUrl, token, guid } = auth
+		const { locale, contentID, pageID } = body
 
-	try {
-		body = await request.json()
-	} catch {
-		return NextResponse.json({ error: "Request body must be JSON." }, { status: 400 })
-	}
-
-	const { mgmtApiUrl, token, guid, locale, contentID, pageID } = body
-
-	if (!mgmtApiUrl || !token || !guid || !locale || (!contentID && !pageID) || typeof body.keyphrase !== "string") {
-		return NextResponse.json({ error: "Missing required context." }, { status: 400 })
-	}
-
-	const keyphrase = body.keyphrase.trim().slice(0, MAX_KEYPHRASE_LENGTH)
-
-	try {
-		const key = pageID
-			? await authorizePage(mgmtApiUrl, token, guid, locale, pageID)
-			: await authorizeContentItem(mgmtApiUrl, token, guid, locale, contentID as number)
-
-		if (!key) {
-			return NextResponse.json({ error: "forbidden" }, { status: 403 })
+		if (!locale || (!contentID && !pageID) || typeof body.keyphrase !== "string") {
+			return NextResponse.json({ error: "Missing required context." }, { status: 400 })
 		}
 
-		const store = getKeyphraseStore()
+		const keyphrase = body.keyphrase.trim().slice(0, MAX_KEYPHRASE_LENGTH)
 
-		if (keyphrase) {
-			await store.set(key, { keyphrase, updatedAt: new Date().toISOString() })
-		} else {
-			await store.delete(key)
+		try {
+			const key = pageID
+				? await authorizePage(mgmtApiUrl, token, guid, locale, pageID)
+				: await authorizeContentItem(mgmtApiUrl, token, guid, locale, contentID as number)
+
+			if (!key) {
+				return NextResponse.json({ error: "forbidden" }, { status: 403 })
+			}
+
+			const store = getKeyphraseStore()
+
+			if (keyphrase) {
+				await store.set(key, { keyphrase, updatedAt: new Date().toISOString() })
+			} else {
+				await store.delete(key)
+			}
+
+			return NextResponse.json({ keyphrase })
+		} catch (error) {
+			if (error instanceof KeyphraseStoreNotConfiguredError) {
+				console.error("[seo-analysis]", error.message)
+				return NextResponse.json({ error: "keyphrase-store-not-configured" }, { status: 503 })
+			}
+
+			console.error("[seo-analysis] keyphrase save failed", error)
+			return NextResponse.json({ error: "keyphrase-save-failed" }, { status: 500 })
 		}
-
-		return NextResponse.json({ keyphrase })
-	} catch (error) {
-		if (error instanceof KeyphraseStoreNotConfiguredError) {
-			console.error("[seo-analysis]", error.message)
-			return NextResponse.json({ error: "keyphrase-store-not-configured" }, { status: 503 })
-		}
-
-		console.error("[seo-analysis] keyphrase save failed", error)
-		return NextResponse.json({ error: "keyphrase-save-failed" }, { status: 500 })
-	}
+	})
 }
 
 /** The store key for a content item the token can read, or null. */

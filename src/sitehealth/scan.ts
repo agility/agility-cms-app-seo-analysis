@@ -1,3 +1,4 @@
+import { safeFetch } from "../server/safeFetch"
 import { runChecks } from "./checks"
 import { groupIssues } from "./group"
 import type { Issue, IssueGroup } from "./types"
@@ -43,7 +44,7 @@ export async function scanUrls(urls: string[], options: ScanOptions = {}): Promi
 			if (options.deadline && Date.now() > options.deadline) return
 			const url = urls[next++]
 			try {
-				const res = await fetch(url, { headers: { "User-Agent": USER_AGENT }, redirect: "follow", cache: "no-store" })
+				const res = await safeFetch(url, { headers: { "User-Agent": USER_AGENT } })
 				if (!res.ok) failed.push({ url, status: res.status })
 				else if ((res.headers.get("content-type") ?? "").includes("html")) issues.push(...runChecks(url, await res.text()))
 			} catch (err) {
@@ -60,12 +61,12 @@ export async function scanUrls(urls: string[], options: ScanOptions = {}): Promi
 
 /** Every page URL in a sitemap, following one level of sitemap index. */
 export async function sitemapUrls(sitemapUrl: string): Promise<string[]> {
-	const xml = await (await fetch(sitemapUrl, { headers: { "User-Agent": USER_AGENT }, cache: "no-store" })).text()
+	const xml = await (await safeFetch(sitemapUrl, { headers: { "User-Agent": USER_AGENT } })).text()
 	const locs = [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => decodeXml(m[1]))
 	if (!/<sitemapindex[\s>]/.test(xml)) return locs
 
 	const nested = await Promise.all(locs.map(async (loc) => {
-		const child = await (await fetch(loc, { headers: { "User-Agent": USER_AGENT }, cache: "no-store" })).text()
+		const child = await (await safeFetch(loc, { headers: { "User-Agent": USER_AGENT } })).text()
 		return [...child.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => decodeXml(m[1]))
 	}))
 	return nested.flat()
