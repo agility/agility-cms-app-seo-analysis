@@ -11,6 +11,8 @@ import {
 	getPagePreviewUrl
 } from "@/agility/managementApi"
 import { buildItemUrl } from "@/agility/itemUrl"
+import { safeFetch } from "@/server/safeFetch"
+import { withInstance } from "@/sitehealth/server/routes"
 import { getKeyphraseStore, keyphraseKey, pageKeyphraseKey } from "@/store/keyphraseStore"
 
 export const runtime = "nodejs"
@@ -53,55 +55,50 @@ type Resolution = { ok: true; target: ResolvedTarget } | { ok: false; response: 
  * it), and the management token should not make more trips than it must.
  */
 export async function POST(request: Request) {
-	let body: PageContentRequest
+	return withInstance<PageContentRequest>(request, async (body, auth) => {
+		// From here on, only the verified host, token and guid.
+		const target = { ...body, ...auth }
+		const hasContentTarget = Boolean(body.referenceName && body.contentID)
+		const hasPageTarget = Boolean(body.pageID)
 
-	try {
-		body = await request.json()
-	} catch {
-		return NextResponse.json({ error: "Request body must be JSON." }, { status: 400 })
-	}
-
-	const { mgmtApiUrl, token, guid, locale } = body
-	const hasContentTarget = Boolean(body.referenceName && body.contentID)
-	const hasPageTarget = Boolean(body.pageID)
-
-	if (!mgmtApiUrl || !token || !guid || !locale || (!hasContentTarget && !hasPageTarget)) {
-		return NextResponse.json({ error: "Missing required context." }, { status: 400 })
-	}
-
-	try {
-		const resolution = hasPageTarget
-			? await resolvePage(body as PageContentRequest & { pageID: number })
-			: await resolveContentItem(body as PageContentRequest & { referenceName: string; contentID: number })
-
-		if (!resolution.ok) return resolution.response
-
-		const { previewUrl, liveUrl, storedMetaDescription } = resolution.target
-
-		// The stored keyphrase rides along with the page: this route has already
-		// proven the caller can read the target, so no second authorization trip.
-		const [{ html, status }, stored] = await Promise.all([
-			fetchRenderedPage(previewUrl),
-			readStoredKeyphrase(resolution.target.keyphraseKey)
-		])
-
-		if (!html) {
-			return NextResponse.json({ error: "preview-fetch-failed", previewUrl, status }, { status: 502 })
+		if (!body.locale || (!hasContentTarget && !hasPageTarget)) {
+			return NextResponse.json({ error: "Missing required context." }, { status: 400 })
 		}
 
-		const extracted = extractMainContent(html, body.contentSelector)
+		try {
+			const resolution = hasPageTarget
+				? await resolvePage(target as PageContentRequest & { pageID: number })
+				: await resolveContentItem(target as PageContentRequest & { referenceName: string; contentID: number })
 
-		return NextResponse.json({
-			previewUrl,
-			liveUrl,
-			keyphrase: stored?.keyphrase ?? null,
-			storedMetaDescription,
-			...extracted
-		})
-	} catch (error) {
-		console.error("[seo-analysis] page content failed", error)
-		return NextResponse.json({ error: "page-content-failed" }, { status: 500 })
-	}
+			if (!resolution.ok) return resolution.response
+
+			const { previewUrl, liveUrl, storedMetaDescription } = resolution.target
+
+			// The stored keyphrase rides along with the page: this route has already
+			// proven the caller can read the target, so no second authorization trip.
+			const [{ html, status }, stored] = await Promise.all([
+				fetchRenderedPage(previewUrl),
+				readStoredKeyphrase(resolution.target.keyphraseKey)
+			])
+
+			if (!html) {
+				return NextResponse.json({ error: "preview-fetch-failed", previewUrl, status }, { status: 502 })
+			}
+
+			const extracted = extractMainContent(html, body.contentSelector)
+
+			return NextResponse.json({
+				previewUrl,
+				liveUrl,
+				keyphrase: stored?.keyphrase ?? null,
+				storedMetaDescription,
+				...extracted
+			})
+		} catch (error) {
+			console.error("[seo-analysis] page content failed", error)
+			return NextResponse.json({ error: "page-content-failed" }, { status: 500 })
+		}
+	})
 }
 
 /** A content item in a dynamic page list: resolve the per-item URL. */
@@ -251,66 +248,18 @@ async function readStoredKeyphrase(key: string) {
  * Fetches a preview URL the way a browser would.
  *
  * Agility preview URLs on a Next.js site typically hit a preview route that sets
- * a draft-mode cookie and redirects. `fetch` with the default redirect: "follow"
- * drops that Set-Cookie, so the followed request silently returns the PUBLISHED
- * page - or a 404 for an unpublished item. Following redirects by hand and
- * carrying the cookie jar forward is what makes draft content analyzable.
+ * a draft-mode cookie and redirects, so the cookies have to survive the redirect.
+ * The preview URL is whatever the instance says it is, hence safeFetch.
  */
-async function fetchRenderedPage(
-	url: string,
-	maxRedirects = 5
-): Promise<{ html: string | null; status: number }> {
-	let currentUrl = url
-	const cookies = new Map<string, string>()
-
-	for (let hop = 0; hop <= maxRedirects; hop++) {
-		const response: Response = await fetch(currentUrl, {
-			redirect: "manual",
-			cache: "no-store",
-			headers: {
-				// Some hosts vary rendering (or block) on an absent UA.
-				"User-Agent": "AgilityCMS-SEO-Analysis/0.1 (+https://agilitycms.com)",
-				Accept: "text/html,application/xhtml+xml",
-				...(cookies.size ? { Cookie: serializeCookies(cookies) } : {})
-			}
-		})
-
-		collectCookies(response, cookies)
-
-		const isRedirect = response.status >= 300 && response.status < 400
-		if (!isRedirect) {
-			if (!response.ok) return { html: null, status: response.status }
-			return { html: await response.text(), status: response.status }
+async function fetchRenderedPage(url: string): Promise<{ html: string | null; status: number }> {
+	const response = await safeFetch(url, {
+		keepCookies: true,
+		headers: {
+			// Some hosts vary rendering (or block) on an absent UA.
+			"User-Agent": "AgilityCMS-SEO-Analysis/0.1 (+https://agilitycms.com)",
+			Accept: "text/html,application/xhtml+xml"
 		}
+	})
 
-		const location = response.headers.get("location")
-		if (!location) return { html: null, status: response.status }
-
-		currentUrl = new URL(location, currentUrl).toString()
-	}
-
-	return { html: null, status: 508 }
-}
-
-function collectCookies(response: Response, jar: Map<string, string>) {
-	// getSetCookie() is the only way to read multiple Set-Cookie headers; older
-	// runtimes collapse them into one, so fall back to the single header.
-	const raw =
-		typeof (response.headers as any).getSetCookie === "function"
-			? (response.headers as any).getSetCookie()
-			: [response.headers.get("set-cookie")].filter(Boolean)
-
-	for (const header of raw as string[]) {
-		const pair = header.split(";")[0]
-		const separator = pair.indexOf("=")
-		if (separator < 1) continue
-
-		jar.set(pair.slice(0, separator).trim(), pair.slice(separator + 1).trim())
-	}
-}
-
-function serializeCookies(jar: Map<string, string>): string {
-	return Array.from(jar.entries())
-		.map(([name, value]) => `${name}=${value}`)
-		.join("; ")
+	return { html: response.ok ? await response.text() : null, status: response.status }
 }
